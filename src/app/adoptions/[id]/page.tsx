@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { PencilSimple } from "@phosphor-icons/react/dist/ssr";
+import { ChatCircleDots, PencilSimple } from "@phosphor-icons/react/dist/ssr";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -53,7 +54,7 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
 
   if (result.kind === "error") {
     return (
-      <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 md:px-6">
+      <div className="mx-auto max-w-6xl px-5 pt-6 pb-16 md:px-6 md:pt-10">
         <BackLink />
         <div role="alert" className="mt-6 rounded-card border-3 border-ink bg-surface p-8 shadow-panel">
           <h1 className="font-display text-4xl text-primary">No pudimos cargar esta mascota</h1>
@@ -73,6 +74,7 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
   const conversation: Conversation | null =
     !owner && loggedIn ? await findMyConversation(pet.id).catch(() => null) : null;
   const justPublished = (await searchParams).published === "1" && owner;
+  const hasContactBar = !owner && (conversation !== null || !adopted);
   const facts = [
     pet.size ? { label: "Tamaño", value: SIZE_LABEL[pet.size] } : { label: "Especie", value: SPECIES_LABEL[pet.species] },
     { label: "Edad", value: formatAge(birthMonthToAge(pet.estimatedBirthDate)) },
@@ -81,7 +83,7 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 md:px-6">
+    <div className={`mx-auto max-w-6xl px-5 pt-6 md:px-6 md:pt-10 md:pb-16 ${hasContactBar ? "pb-36" : "pb-16"}`}>
       <BackLink justPublished={justPublished} owner={owner} />
 
       {justPublished && <RemovePublishedParam />}
@@ -100,7 +102,7 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
         </div>
       )}
 
-      <div className="mt-8 grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mt-4 grid gap-6 md:mt-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-10">
         <PhotoGallery id={pet.id} species={pet.species} petName={pet.petName} photos={pet.photos}>
           {owner ? null : adopted ? <Badge variant="danger">{adoptedLabel(pet.sex)}</Badge> : <Badge variant="surface">En adopción</Badge>}
         </PhotoGallery>
@@ -108,7 +110,7 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="font-display text-[52px] leading-none text-primary md:text-[42px]">{pet.petName}</h1>
+              <h1 className="font-display text-[44px] leading-none text-primary md:text-[42px]">{pet.petName}</h1>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 {owner && <StatusPill adopted={adopted} label={adopted ? adoptedLabel(pet.sex) : "En adopción"} />}
                 <p className="text-[15px] text-ink-soft">Publicado el {formatPublishedDate(pet.createdAt)}</p>
@@ -122,13 +124,23 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
               />
             )}
             {owner && (
-              <div className="flex flex-wrap items-center gap-3">
-                <Button href={`/adoptions/${pet.id}/edit`} variant="secondary" size="sm">
+              <div className="grid w-full grid-cols-2 gap-3 md:flex md:w-auto md:flex-wrap md:items-center">
+                <Button
+                  href={`/adoptions/${pet.id}/edit`}
+                  variant="secondary"
+                  size="sm"
+                  className={`w-full md:w-auto ${canDelete(pet.status) ? "" : "col-span-2"}`}
+                >
                   <PencilSimple aria-hidden={true} weight="bold" className="h-5 w-5" />
                   Editar
                 </Button>
-                <StatusChangeButton target={{ adoptionId: pet.id, petName: pet.petName, sex: pet.sex, status: pet.status }} />
-                {canDelete(pet.status) && <DeleteAdoptionButton target={{ adoptionId: pet.id, petName: pet.petName }} />}
+                <StatusChangeButton
+                  target={{ adoptionId: pet.id, petName: pet.petName, sex: pet.sex, status: pet.status }}
+                  className="order-first col-span-2 w-full md:order-none md:w-auto"
+                />
+                {canDelete(pet.status) && (
+                  <DeleteAdoptionButton target={{ adoptionId: pet.id, petName: pet.petName }} className="w-full md:w-auto" />
+                )}
               </div>
             )}
           </div>
@@ -219,27 +231,62 @@ function Contact({
   conversation: Conversation | null;
 }) {
   if (conversation) {
+    const label = `Ver tu chat con ${ownerName}`;
+    const variant = adopted ? "secondary" : "cta";
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <Button href={conversationHref(conversation)} variant={adopted ? "secondary" : "cta"}>
-          Ver tu chat con {ownerName}
-        </Button>
-      </div>
+      <>
+        <div className="hidden flex-wrap items-center gap-3 md:flex">
+          <Button href={conversationHref(conversation)} variant={variant}>
+            {label}
+          </Button>
+        </div>
+        <MobileContactBar>
+          <Button href={conversationHref(conversation)} variant={variant} className="w-full">
+            {label}
+          </Button>
+        </MobileContactBar>
+      </>
     );
   }
   // Adoptada: el back no deja iniciar un chat nuevo (409 `CHAT_READ_ONLY`).
   if (adopted) return null;
   if (!loggedIn) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
-        <Button href="/login" variant="cta">
-          Contactar
-        </Button>
-        <p className="text-[15px] text-ink-soft">Ingresá para escribirle a {ownerName}.</p>
-      </div>
+      <>
+        <div className="hidden flex-wrap items-center gap-3 md:flex">
+          <Button href="/login" variant="cta">
+            Contactar
+          </Button>
+          <p className="text-[15px] text-ink-soft">Ingresá para escribirle a {ownerName}.</p>
+        </div>
+        <MobileContactBar>
+          <Button href="/login" variant="cta" className="w-full">
+            <ChatCircleDots aria-hidden={true} weight="bold" className="h-5 w-5" />
+            Contactar
+          </Button>
+          <p className="mt-2 text-center text-sm text-ink-soft">Ingresá para escribirle a {ownerName}.</p>
+        </MobileContactBar>
+      </>
     );
   }
-  return <ContactOwner publicationId={petId} petName={petName} ownerName={ownerName} />;
+  return (
+    <>
+      <div className="hidden md:block">
+        <ContactOwner publicationId={petId} petName={petName} ownerName={ownerName} />
+      </div>
+      <MobileContactBar>
+        <ContactOwner publicationId={petId} petName={petName} ownerName={ownerName} variant="sheet" />
+      </MobileContactBar>
+    </>
+  );
+}
+
+function MobileContactBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t-3 border-ink bg-surface px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:hidden">
+      {children}
+    </div>
+  );
 }
 
 function StatusPill({ adopted, label }: { adopted: boolean; label: string }) {

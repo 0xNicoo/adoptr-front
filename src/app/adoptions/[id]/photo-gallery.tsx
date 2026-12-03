@@ -46,7 +46,7 @@ export default function PhotoGallery({
   }
 
   return (
-    <div className="flex flex-col gap-5 self-start">
+    <div className="mx-auto flex w-full max-w-[calc(52svh*3/4)] flex-col gap-4 self-start md:mx-0 md:max-w-none md:gap-5">
       <div
         className={`relative ${several ? "touch-pan-y" : ""}`}
         onTouchStart={several ? (event) => (touchStartX.current = event.touches[0].clientX) : undefined}

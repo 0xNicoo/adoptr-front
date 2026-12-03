@@ -7,12 +7,12 @@ import { statusActionLabel } from "@/lib/adoption/status-change";
 import { AdoptionStatus } from "@/lib/api/models/adoption/adoption-status";
 import StatusChangeDialog, { type StatusChangeTarget } from "./status-change-dialog";
 
-export default function StatusChangeButton({ target }: { target: StatusChangeTarget }) {
+export default function StatusChangeButton({ target, className = "" }: { target: StatusChangeTarget; className?: string }) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
-      <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="primary" size="sm" onClick={() => setOpen(true)} className={className}>
         {target.status === AdoptionStatus.ADOPTED ? (
           <ArrowCounterClockwise aria-hidden={true} weight="bold" className="h-5 w-5" />
         ) : (
