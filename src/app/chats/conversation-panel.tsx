@@ -22,7 +22,6 @@ const NEAR_BOTTOM_PX = 120;
 export interface Thread {
   messages: ChatMessage[];
   hasMore: boolean;
-  facts: string | null;
 }
 
 export default function ConversationPanel({
