@@ -13,6 +13,7 @@ import { ChatMessage, Conversation } from "@/lib/api/models/chat/chat";
 import { ChatTab, chatsHref, parseChatQuery, tabOf } from "@/lib/chat/chat-query";
 import { applyIncomingMessage, chatErrorMessage, isOwnMessage, mergeMessages, sortConversations, unreadTotal } from "@/lib/chat/inbox";
 import { announceUnread } from "@/lib/chat/unread-event";
+import ChatsHeader from "./chats-header";
 import ConversationPanel, { Thread } from "./conversation-panel";
 import InboxPanel from "./inbox-panel";
 import { useChatEvents } from "./use-chat-events";
@@ -105,6 +106,10 @@ export default function ChatView({
   }, [openId]);
 
   useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) window.scrollTo(0, 0);
+  }, [openId]);
+
+  useEffect(() => {
     announceUnread(unreadTotal(conversations));
   }, [conversations]);
 
@@ -180,42 +185,53 @@ export default function ChatView({
     ) : null;
 
   return (
-    <div className="grid h-[min(760px,calc(100dvh-16rem))] min-h-[480px] grid-cols-[minmax(0,1fr)] overflow-hidden rounded-card border-3 border-ink bg-surface shadow-panel md:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]">
-      <section
-        aria-label="Conversaciones"
-        className={`min-h-0 border-ink md:block md:border-r-3 ${openId ? "hidden" : "block"}`}
+    <div
+      className={`mx-auto flex max-w-6xl flex-col md:gap-6 md:px-6 md:pt-10 md:pb-12 ${
+        openId ? "" : "gap-4 px-5 pt-6 pb-10"
+      }`}
+    >
+      <ChatsHeader className={openId ? "hidden md:block" : ""} />
+      <div
+        className={`grid grid-cols-[minmax(0,1fr)] md:h-[min(760px,calc(100dvh-16rem))] md:min-h-[480px] md:grid-cols-[minmax(280px,340px)_minmax(0,1fr)] md:overflow-hidden md:rounded-card md:border-3 md:border-ink md:bg-surface md:shadow-panel ${
+          openId ? "h-[calc(100dvh-4.75rem)] overflow-hidden bg-surface sm:h-[calc(100dvh-5rem)]" : ""
+        }`}
       >
-        <InboxPanel
-          conversations={conversations}
-          tab={tab}
-          pet={query.pet ?? (tab === "mine" && open ? open.publication.id : null)}
-          openId={openId}
-          onNavigate={navigate}
-        />
-      </section>
-
-      <section aria-label="Chat" className={`min-h-0 ${openId ? "block" : "hidden md:block"}`}>
-        {!openId ? (
-          <Placeholder banner={banner} />
-        ) : open && thread ? (
-          <ConversationPanel
-            conversation={open}
-            thread={thread}
-            today={today}
-            backHref={backHref}
-            onBack={navigate}
-            onLoadOlder={loadOlder}
-            onSend={send}
-            banner={banner}
+        <section
+          aria-label="Conversaciones"
+          className={`min-h-0 border-ink md:block md:border-r-3 ${openId ? "hidden" : "block"}`}
+        >
+          <InboxPanel
+            conversations={conversations}
+            tab={tab}
+            pet={query.pet ?? (tab === "mine" && open ? open.publication.id : null)}
+            openId={openId}
+            onNavigate={navigate}
           />
-        ) : failed[openId] ? (
-          <Placeholder title="No pudimos abrir esta conversación" text="Puede que no exista o que no participes en ella." />
-        ) : (
-          <p role="status" className="flex h-full items-center justify-center text-ink-soft">
-            Cargando conversación…
-          </p>
-        )}
-      </section>
+        </section>
+
+        <section aria-label="Chat" className={`min-h-0 ${openId ? "block" : "hidden md:block"}`}>
+          {!openId ? (
+            <Placeholder banner={banner} />
+          ) : open && thread ? (
+            <ConversationPanel
+              conversation={open}
+              thread={thread}
+              today={today}
+              backHref={backHref}
+              onBack={navigate}
+              onLoadOlder={loadOlder}
+              onSend={send}
+              banner={banner}
+            />
+          ) : failed[openId] ? (
+            <Placeholder title="No pudimos abrir esta conversación" text="Puede que no exista o que no participes en ella." />
+          ) : (
+            <p role="status" className="flex h-full items-center justify-center text-ink-soft">
+              Cargando conversación…
+            </p>
+          )}
+        </section>
+      </div>
     </div>
   );
 }

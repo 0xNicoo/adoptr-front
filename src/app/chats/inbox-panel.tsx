@@ -49,8 +49,10 @@ function StatusPill({ label }: { label: string }) {
 }
 
 const itemClass = (current: boolean) =>
-  `flex w-full items-center gap-3 rounded-field border-3 px-3 py-2.5 text-left ${focusRing} ${
-    current ? "border-ink bg-surface shadow-hard" : "border-transparent hover:border-ink-soft"
+  `flex min-h-18 w-full items-center md:min-h-0 gap-3 rounded-field border-3 px-3 py-2.5 text-left ${focusRing} ${
+    current
+      ? "border-ink bg-surface shadow-hard"
+      : "border-ink bg-surface md:border-transparent md:bg-transparent md:hover:border-ink-soft"
   }`;
 
 export default function InboxPanel({
@@ -75,7 +77,7 @@ export default function InboxPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <nav aria-label="Bandejas" className="flex gap-2 border-b-3 border-ink p-3">
+      <nav aria-label="Bandejas" className="grid grid-cols-2 gap-2 pt-2.5 md:flex md:border-b-3 md:border-ink md:p-3">
         {tabs.map((option) => {
           const active = option.value === tab;
           const unread = unreadTotal(conversations, TAB_ROLE[option.value]);
@@ -85,18 +87,18 @@ export default function InboxPanel({
               href={chatsHref({ tab: option.value })}
               onNavigate={onNavigate}
               current={active}
-              className={`inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border-3 border-ink px-3 text-[15px] font-bold whitespace-nowrap ${focusRing} ${
+              className={`relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border-3 border-ink px-3 text-[15px] font-bold whitespace-nowrap ${focusRing} ${
                 active ? "bg-ink text-surface" : "bg-surface"
               }`}
             >
               {option.label}
-              <UnreadCount count={unread} label="sin leer" />
+              <UnreadCount count={unread} label="sin leer" className="absolute -top-2.5 -right-1 md:static" />
             </PanelLink>
           );
         })}
       </nav>
 
-      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+      <div className="pt-4 md:min-h-0 md:flex-1 md:overflow-y-auto md:p-3">
         {tab === "others" ? (
           <OthersList conversations={others} openId={openId} onNavigate={onNavigate} />
         ) : (
@@ -108,7 +110,7 @@ export default function InboxPanel({
 }
 
 function Hint({ children }: { children: ReactNode }) {
-  return <p className="px-2 pb-2 text-sm leading-snug text-ink-soft">{children}</p>;
+  return <p className="pb-2 text-sm leading-snug text-ink-soft md:px-2">{children}</p>;
 }
 
 function Empty({ title, children }: { title: string; children: ReactNode }) {
@@ -142,7 +144,7 @@ function OthersList({
   return (
     <>
       <Hint>Mascotas de otras personas a las que les escribiste.</Hint>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-2.5 md:gap-1.5">
         {conversations.map((conversation) => (
           <li key={conversation.id}>
             <PanelLink
@@ -192,7 +194,7 @@ function MineList({
     return (
       <>
         <Hint>Primero elegí la mascota y después la persona.</Hint>
-        <ul className="flex flex-col gap-1.5">
+        <ul className="flex flex-col gap-2.5 md:gap-1.5">
           {groups.map((item) => {
             const people = item.conversations.length;
             return (
@@ -235,7 +237,7 @@ function MineList({
           <p className="text-sm text-ink-soft">Personas que te escribieron por esta mascota.</p>
         </div>
       </div>
-      <ul className="flex flex-col gap-1.5">
+      <ul className="flex flex-col gap-2.5 md:gap-1.5">
         {group.conversations.map((conversation) => (
           <li key={conversation.id}>
             <PanelLink

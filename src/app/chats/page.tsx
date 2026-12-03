@@ -8,6 +8,7 @@ import { publicationFacts } from "@/lib/chat/facts";
 import { sortConversations } from "@/lib/chat/inbox";
 import { todayInArgentina } from "@/lib/chat/time";
 import ChatView, { InitialChat } from "./chat-view";
+import ChatsHeader from "./chats-header";
 
 export const metadata: Metadata = {
   title: "Mis chats — Adoptr",
@@ -51,27 +52,24 @@ export default async function ChatsPage({ searchParams }: { searchParams: Search
   const result = await load(query.chat);
   if (result.kind === "unauthenticated") redirect("/login");
 
-  return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-10 pb-12 md:px-6">
-      <header>
-        <h1 className="font-display text-[44px] leading-tight text-primary md:text-[52px]">Mis chats</h1>
-        <p className="mt-1 text-[17px] text-ink-soft">
-          Ordenados por publicación: primero elegís la mascota, después la persona.
-        </p>
-      </header>
-      {result.kind === "error" ? (
+  if (result.kind === "error") {
+    return (
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 pt-6 pb-12 md:px-6 md:pt-10">
+        <ChatsHeader />
         <div role="alert" className="rounded-card border-3 border-ink bg-surface p-8 shadow-panel">
           <h2 className="font-display text-3xl text-primary">No pudimos cargar tus chats</h2>
           <p className="mt-3 text-[17px]">Probá de nuevo en unos minutos.</p>
         </div>
-      ) : (
-        <ChatView
-          initialConversations={result.conversations}
-          initialChat={result.chat}
-          defaultTab={result.conversations[0] ? tabOf(result.conversations[0].role) : "others"}
-          today={todayInArgentina()}
-        />
-      )}
-    </div>
+      </div>
+    );
+  }
+
+  return (
+    <ChatView
+      initialConversations={result.conversations}
+      initialChat={result.chat}
+      defaultTab={result.conversations[0] ? tabOf(result.conversations[0].role) : "others"}
+      today={todayInArgentina()}
+    />
   );
 }
