@@ -38,7 +38,7 @@ export default async function EditAdoptionPage({ params }: { params: Params }) {
   if (result.kind === "not-owner") redirect(`/adoptions/${result.id}`);
 
   return (
-    <div className="halftone min-h-[calc(100vh-5rem)] bg-paper px-4 pt-12 pb-16">
+    <div className="halftone min-h-[calc(100vh-5rem)] bg-paper px-5 pt-5 pb-36 md:px-4 md:pt-12 md:pb-16">
       {result.kind === "ok" ? (
         <AdoptionForm
           provinces={result.provinces}

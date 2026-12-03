@@ -50,18 +50,22 @@ export function RadioPill({
   value,
   checked,
   onChange,
+  fill = false,
   children,
 }: {
   name: string;
   value: string;
   checked: boolean;
   onChange: () => void;
+  fill?: boolean;
   children: ReactNode;
 }) {
   return (
     <label
       className={
-        "relative inline-flex min-h-12 cursor-pointer items-center rounded-full border-[2.5px] border-ink bg-surface px-6 " +
+        `relative inline-flex min-h-12 cursor-pointer items-center rounded-full border-[2.5px] border-ink bg-surface ${
+          fill ? "justify-center px-3 sm:px-6" : "px-6"
+        } ` +
         "font-semibold has-checked:bg-primary has-checked:text-white has-checked:shadow-[3px_3px_0_var(--color-ink)] " +
         "has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-cta"
       }

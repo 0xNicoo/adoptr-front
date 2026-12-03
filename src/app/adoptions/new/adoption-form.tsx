@@ -10,6 +10,7 @@ import Select from "@/app/components/ui/select";
 import Button from "@/app/components/ui/button";
 import { FieldError, FieldHelp, Label, RadioPill, inputClass } from "@/app/components/ui/form-field";
 import HealthChips from "@/app/components/ui/health-chips";
+import StepProgress from "@/app/components/ui/step-progress";
 import Stepper from "@/app/components/ui/stepper";
 import { useToast } from "@/app/components/ui/toast";
 import {
@@ -38,6 +39,9 @@ import PhotoPicker, { DraftPhoto, useDraftPhotos } from "./photo-picker";
 
 const LAST_STEP = STEP.REVIEW;
 
+const cancelLinkClass =
+  "inline-flex min-h-11 items-center px-1.5 font-semibold text-primary underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-teal";
+
 const FIELD_IDS: Record<AdoptionField, string> = {
   species: "species",
   petName: "pet-name",
@@ -59,9 +63,9 @@ const SEX_OPTIONS = [
 ];
 
 const SIZE_ART: Record<PetSize, string> = {
-  [PetSize.SMALL]: "w-12",
-  [PetSize.MEDIUM]: "w-16",
-  [PetSize.LARGE]: "w-20",
+  [PetSize.SMALL]: "w-9 sm:w-12",
+  [PetSize.MEDIUM]: "w-12 sm:w-16",
+  [PetSize.LARGE]: "w-15 sm:w-20",
 };
 
 const HEALTH_QUESTIONS: { field: "vaccinated" | "dewormed" | "neutered"; question: string }[] = [
@@ -247,14 +251,22 @@ export default function AdoptionForm({
 
   const published = publishedId !== null;
   const locked = pending || published;
+  const cancelHref = editing ? `/adoptions/${editing.id}` : "/adoptions";
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-7">
+    <div className="mx-auto flex max-w-4xl flex-col gap-4 md:gap-7">
       <div className="flex flex-col gap-2.5">
-        <h1 className="font-display text-[40px] leading-tight text-primary md:text-[56px]">
-          {editing ? `Editá los datos de ${editing.petName}` : "Publicar una mascota"}
-        </h1>
-        <p className="max-w-2xl text-[17px] leading-relaxed">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="font-display text-[28px] leading-tight text-primary md:text-[56px]">
+            {editing ? `Editá los datos de ${editing.petName}` : "Publicar una mascota"}
+          </h1>
+          {!pending && !published && (
+            <Link href={cancelHref} className={`shrink-0 text-[15px] md:hidden ${cancelLinkClass}`}>
+              Cancelar
+            </Link>
+          )}
+        </div>
+        <p className={`max-w-2xl text-[15px] leading-relaxed md:block md:text-[17px] ${editing ? "" : "hidden"}`}>
           {editing
             ? "Tocá \"Editar\" en lo que quieras cambiar y después guardá los cambios."
             : "Cargá su ficha y la van a poder conocer quienes buscan adoptar."}
@@ -263,15 +275,22 @@ export default function AdoptionForm({
 
       <section
         aria-labelledby="step-title"
-        className="flex flex-col gap-7 rounded-card border-3 border-ink bg-surface p-6 shadow-card md:p-9 md:shadow-panel"
+        className="flex flex-col gap-5 md:gap-7 md:rounded-card md:border-3 md:border-ink md:bg-surface md:p-9 md:shadow-panel"
       >
-        {!editing && <Stepper steps={ADOPTION_STEPS} current={step} />}
+        {!editing && (
+          <>
+            <StepProgress steps={ADOPTION_STEPS} current={step} className="md:hidden" />
+            <div className="hidden md:block">
+              <Stepper steps={ADOPTION_STEPS} current={step} />
+            </div>
+          </>
+        )}
 
         <h2
           id="step-title"
           ref={headingRef}
           tabIndex={-1}
-          className="font-display text-[34px] leading-tight text-primary outline-none md:text-[40px]"
+          className="font-display text-[30px] leading-tight text-primary outline-none md:text-[40px]"
         >
           {STEP_TITLES[step - 1]}
         </h2>
@@ -333,7 +352,7 @@ export default function AdoptionForm({
               </div>
               <fieldset id={FIELD_IDS.sex} {...fieldProps("sex")}>
                 <legend className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.08em]">Sexo</legend>
-                <div className="flex flex-wrap gap-3">
+                <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-3">
                   {SEX_OPTIONS.map((option) => (
                     <RadioPill
                       key={option.value}
@@ -341,6 +360,7 @@ export default function AdoptionForm({
                       value={option.value}
                       checked={draft.sex === option.value}
                       onChange={() => update({ sex: option.value }, ["sex"])}
+                      fill
                     >
                       {option.label}
                     </RadioPill>
@@ -395,12 +415,13 @@ export default function AdoptionForm({
             {isDog && (
               <fieldset id={FIELD_IDS.size} {...fieldProps("size")}>
                 <legend className="mb-2 block text-[13px] font-semibold uppercase tracking-[0.08em]">Tamaño</legend>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-3 gap-2 sm:gap-4">
                   {Object.values(PetSize).map((size) => (
                     <label
                       key={size}
                       className={
-                        "halftone flex min-h-36 cursor-pointer flex-col items-center justify-end gap-3 rounded-card border-3 border-ink bg-surface p-5 " +
+                        "halftone flex min-h-24 cursor-pointer flex-col items-center justify-end gap-1 rounded-field border-3 border-ink bg-surface p-2 text-sm " +
+                        "sm:min-h-36 sm:gap-3 sm:rounded-card sm:p-5 sm:text-base " +
                         "has-checked:bg-accent-mustard has-checked:shadow-card " +
                         "has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent-teal"
                       }
@@ -575,53 +596,50 @@ export default function AdoptionForm({
           </div>
         )}
 
-        <div className="flex flex-col-reverse items-stretch gap-4 border-t-3 border-dashed border-ink pt-6 md:flex-row md:items-center md:justify-between">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t-3 border-ink bg-surface px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:static md:z-auto md:items-center md:justify-between md:border-dashed md:bg-transparent md:px-0 md:pt-6 md:pb-0">
           {published ? (
             uploadFailures.length > 0 && !pending ? (
-              <>
+              <div className="flex w-full flex-col-reverse gap-3 md:flex-row md:justify-between">
                 <Button variant="secondary" href={`/adoptions/${publishedId}?published=1`}>
                   {uploadFailures.length === 1 ? "Seguir sin esa foto" : "Seguir sin esas fotos"}
                 </Button>
                 <Button variant="cta" onClick={retryPhotos}>
                   Reintentar
                 </Button>
-              </>
+              </div>
             ) : (
-              <Button variant="cta" disabled className="md:ml-auto">
+              <Button variant="cta" disabled className="w-full md:ml-auto md:w-auto">
                 Publicando…
               </Button>
             )
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="contents md:flex md:flex-wrap md:items-center md:gap-3">
                 {!editing && step > STEP.ANIMAL && (
-                  <Button variant="secondary" onClick={() => goTo(step - 1)} disabled={pending}>
+                  <Button variant="secondary" onClick={() => goTo(step - 1)} disabled={pending} className="flex-1 md:flex-none">
                     Atrás
                   </Button>
                 )}
                 {!pending && (
-                  <Link
-                    href={editing ? `/adoptions/${editing.id}` : "/adoptions"}
-                    className="inline-flex min-h-11 items-center px-1.5 font-semibold text-primary underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-teal"
-                  >
+                  <Link href={cancelHref} className={`max-md:hidden ${cancelLinkClass}`}>
                     Cancelar
                   </Link>
                 )}
               </div>
               {editing && step < LAST_STEP ? (
-                <Button variant="primary" onClick={() => next(STEP.REVIEW)}>
+                <Button variant="primary" onClick={() => next(STEP.REVIEW)} className="flex-2 md:flex-none">
                   Volver a la revisión
                 </Button>
               ) : step < LAST_STEP ? (
-                <Button variant="primary" onClick={() => next()}>
+                <Button variant="primary" onClick={() => next()} className="flex-2 md:flex-none">
                   Siguiente
                 </Button>
               ) : editing ? (
-                <Button variant="cta" onClick={submit} disabled={pending}>
+                <Button variant="cta" onClick={submit} disabled={pending} className="flex-2 md:flex-none">
                   {pending ? "Guardando…" : "Guardar cambios"}
                 </Button>
               ) : (
-                <Button variant="cta" onClick={submit} disabled={pending}>
+                <Button variant="cta" onClick={submit} disabled={pending} className="flex-2 md:flex-none">
                   {pending ? "Publicando…" : "Publicar"}
                 </Button>
               )}

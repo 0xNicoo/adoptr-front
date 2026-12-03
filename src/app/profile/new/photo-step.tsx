@@ -79,7 +79,7 @@ export default function PhotoStep({
 
       <div className="flex w-full flex-col gap-4">
         <FieldHelp id="photo-help">
-          Es opcional. Se ve en un círculo en tu perfil y en los chats. JPG, PNG o WebP, hasta 5 MB.
+          Es opcional. Formato JPG, PNG o WebP, hasta 5 MB.
         </FieldHelp>
 
         <div className="flex flex-wrap gap-3">
