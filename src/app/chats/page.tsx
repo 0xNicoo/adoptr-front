@@ -4,7 +4,6 @@ import { ApiError } from "@/lib/api/api";
 import { getConversation, getMessages, listConversations } from "@/lib/api/calls/chat";
 import { ChatRole, Conversation } from "@/lib/api/models/chat/chat";
 import { parseChatQuery, tabOf } from "@/lib/chat/chat-query";
-import { publicationFacts } from "@/lib/chat/facts";
 import { sortConversations } from "@/lib/chat/inbox";
 import { todayInArgentina } from "@/lib/chat/time";
 import ChatView, { InitialChat } from "./chat-view";
@@ -32,8 +31,8 @@ async function load(chatId: number | null): Promise<Loaded> {
     if (chatId) {
       const conversation = conversations.find((c) => c.id === chatId) ?? (await getConversation(chatId));
       if (conversation) {
-        const [messages, facts] = await Promise.all([getMessages(chatId), publicationFacts(conversation)]);
-        chat = { conversation, thread: { messages: messages.items, hasMore: messages.hasMore, facts } };
+        const messages = await getMessages(chatId);
+        chat = { conversation, thread: { messages: messages.items, hasMore: messages.hasMore } };
       }
     }
     // El chat abierto se marca como leído al montar: no mostrarlo con no leídos mientras tanto.

@@ -12,7 +12,6 @@ import {
 } from '@/lib/api/calls/chat';
 import { ChatMessage, ChatRole, Conversation, MessagePage } from '@/lib/api/models/chat/chat';
 import { clearAccessToken } from '@/lib/auth/session';
-import { publicationFacts } from '@/lib/chat/facts';
 import { MAX_MESSAGE_LENGTH } from '@/lib/chat/inbox';
 
 type Result<T> = ({ ok: true } & T) | { ok: false; code: string };
@@ -80,17 +79,15 @@ export async function loadOlderMessagesAction(conversationId: number, before: nu
 export interface OpenedConversation {
   conversation: Conversation;
   messages: MessagePage;
-  /** «Perro · Grande · Macho · 3 años», o `null` si la publicación no se puede abrir. */
-  facts: string | null;
 }
 
-/** Abre una conversación: datos, últimos mensajes y ficha. Se usa al elegir un chat y al reconectar. */
+/** Abre una conversación: datos y últimos mensajes. Se usa al elegir un chat y al reconectar. */
 export async function openConversationAction(conversationId: number): Promise<Result<{ opened: OpenedConversation }>> {
   if (!validId(conversationId)) return { ok: false, code: 'VALIDATION_ERROR' };
   const result = await run(async () => {
     const [conversation, messages] = await Promise.all([getConversation(conversationId), getMessages(conversationId)]);
     if (!conversation) throw new ApiError(404, 'CHAT_CONVERSATION_NOT_FOUND', 'No se encontró la conversación');
-    return { conversation, messages, facts: await publicationFacts(conversation) };
+    return { conversation, messages };
   });
   return result.ok ? { ok: true, opened: result.value } : result;
 }

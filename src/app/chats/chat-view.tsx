@@ -72,12 +72,11 @@ export default function ChatView({
       setFailed((current) => ({ ...current, [id]: result.code }));
       return;
     }
-    const { conversation, messages, facts } = result.opened;
+    const { conversation, messages } = result.opened;
     setThreads((current) => ({
       ...current,
       [id]: {
         conversation,
-        facts,
         hasMore: current[id]?.hasMore ?? messages.hasMore,
         messages: mergeMessages(current[id]?.messages ?? [], messages.items),
       },
