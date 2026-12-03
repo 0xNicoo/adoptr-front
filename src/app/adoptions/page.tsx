@@ -59,11 +59,11 @@ export default async function AdoptionsPage({ searchParams }: { searchParams: Pr
   const hasFilters = Object.keys(query.filters).length > 0;
 
   return (
-    <div className="mx-auto flex max-w-[1560px] flex-col gap-8 px-4 pt-12 pb-16 md:px-6">
+    <div className="mx-auto flex max-w-[1560px] flex-col gap-5 px-5 pt-6 pb-16 md:gap-8 md:px-6 md:pt-12">
       <header>
-        <h1 className="font-display text-[44px] leading-tight text-primary md:text-[42px]">Encontrá a tu compañero</h1>
+        <h1 className="font-display text-[36px] leading-tight text-primary md:text-[42px]">Encontrá a tu compañero</h1>
         {result.ok && result.page.totalItems > 0 && (
-          <p className="mt-1 text-[17px] text-ink-soft">{countText(result.page.totalItems, query.filters.species)}</p>
+          <p className="mt-1 text-[15px] text-ink-soft md:text-[17px]">{countText(result.page.totalItems, query.filters.species)}</p>
         )}
       </header>
 

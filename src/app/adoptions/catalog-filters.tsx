@@ -1,6 +1,5 @@
 "use client";
 
-import { AdjustmentsHorizontalIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
@@ -8,6 +7,7 @@ import LocationSelector, { LocationValue } from "@/app/components/location-selec
 import Button from "@/app/components/ui/button";
 import Select from "@/app/components/ui/select";
 import { compactInputClass, compactLabelClass } from "@/app/components/ui/form-field";
+import CatalogFiltersMobile from "./catalog-filters-mobile";
 import { CATALOG_PATH, CatalogFilters as Filters, catalogHref } from "@/lib/adoption/catalog-query";
 import { SIZE_LABEL, lifeStageLabel } from "@/lib/adoption/labels";
 import { LifeStage } from "@/lib/api/models/adoption/life-stage";
@@ -33,7 +33,6 @@ export default function CatalogFilters({
   initialLocality: Locality | null;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [species, setSpecies] = useState<Species | undefined>(initial.species);
   const [size, setSize] = useState<PetSize | undefined>(initial.size);
   const [sex, setSex] = useState<PetSex | undefined>(initial.sex);
@@ -68,110 +67,98 @@ export default function CatalogFilters({
   const selectClass = compactInputClass;
 
   return (
-    <section aria-label="Filtros" className="rounded-card border-3 border-ink bg-surface p-4 shadow-card md:p-5">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-controls="catalog-filters"
-        className="inline-flex min-h-11 items-center gap-2 rounded-full border-3 border-ink px-5 font-bold md:hidden"
-      >
-        <AdjustmentsHorizontalIcon aria-hidden="true" className="h-5 w-5" />
-        Filtros
-      </button>
+    <>
+      <CatalogFiltersMobile provinces={provinces} initial={initial} initialLocality={initialLocality} />
+      <section aria-label="Filtros" className="hidden rounded-card border-3 border-ink bg-surface p-5 shadow-card md:block">
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <fieldset>
+              <legend className="sr-only">Especie</legend>
+              <div className="flex flex-wrap gap-2">
+                {SPECIES_OPTIONS.map((option) => (
+                  <label
+                    key={option.label}
+                    className={
+                      "inline-flex min-h-11 cursor-pointer items-center rounded-full border-[2.5px] border-ink bg-surface px-4 text-[15px] font-bold " +
+                      "has-checked:bg-ink has-checked:text-surface " +
+                      "has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent-teal"
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="species"
+                      className="sr-only"
+                      checked={species === (option.value ?? undefined)}
+                      onChange={() => chooseSpecies(option.value ?? undefined)}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Link
+              href={CATALOG_PATH}
+              className="min-h-11 px-1.5 py-2.5 text-[15px] font-semibold text-primary underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-teal"
+            >
+              Limpiar filtros
+            </Link>
+          </div>
 
-      <form
-        id="catalog-filters"
-        onSubmit={submit}
-        className={`${open ? "mt-4 flex" : "hidden"} flex-col gap-4 md:mt-0 md:flex`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <fieldset>
-            <legend className="sr-only">Especie</legend>
-            <div className="flex flex-wrap gap-2">
-              {SPECIES_OPTIONS.map((option) => (
-                <label
-                  key={option.label}
-                  className={
-                    "inline-flex min-h-11 cursor-pointer items-center rounded-full border-[2.5px] border-ink bg-surface px-4 text-[15px] font-bold " +
-                    "has-checked:bg-ink has-checked:text-surface " +
-                    "has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent-teal"
-                  }
-                >
-                  <input
-                    type="radio"
-                    name="species"
-                    className="sr-only"
-                    checked={species === (option.value ?? undefined)}
-                    onChange={() => chooseSpecies(option.value ?? undefined)}
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <Link
-            href={CATALOG_PATH}
-            className="min-h-11 px-1.5 py-2.5 text-[15px] font-semibold text-primary underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-teal"
-          >
-            Limpiar filtros
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-3">
-          {species === Species.DOG && (
+          <div className="flex flex-wrap items-end gap-3">
+            {species === Species.DOG && (
+              <div className="min-w-32 flex-1">
+                <Select
+                  id="filter-size"
+                  label="Tamaño"
+                  className={selectClass}
+                  labelClassName={compactLabelClass}
+                  value={size ?? ""}
+                  onChange={(value) => setSize((value as PetSize) || undefined)}
+                  options={[
+                    { value: "", label: "Cualquiera" },
+                    ...Object.values(PetSize).map((value) => ({ value, label: SIZE_LABEL[value] })),
+                  ]}
+                />
+              </div>
+            )}
             <div className="min-w-32 flex-1">
               <Select
-                id="filter-size"
-                label="Tamaño"
+                id="filter-sex"
+                label="Sexo"
                 className={selectClass}
                 labelClassName={compactLabelClass}
-                value={size ?? ""}
-                onChange={(value) => setSize((value as PetSize) || undefined)}
+                value={sex ?? ""}
+                onChange={(value) => setSex((value as PetSex) || undefined)}
                 options={[
                   { value: "", label: "Cualquiera" },
-                  ...Object.values(PetSize).map((value) => ({ value, label: SIZE_LABEL[value] })),
+                  { value: PetSex.MALE, label: "Macho" },
+                  { value: PetSex.FEMALE, label: "Hembra" },
                 ]}
               />
             </div>
-          )}
-          <div className="min-w-32 flex-1">
-            <Select
-              id="filter-sex"
-              label="Sexo"
-              className={selectClass}
-              labelClassName={compactLabelClass}
-              value={sex ?? ""}
-              onChange={(value) => setSex((value as PetSex) || undefined)}
-              options={[
-                { value: "", label: "Cualquiera" },
-                { value: PetSex.MALE, label: "Macho" },
-                { value: PetSex.FEMALE, label: "Hembra" },
-              ]}
-            />
-          </div>
-          <div className="min-w-36 flex-1">
-            <Select
-              id="filter-life-stage"
-              label="Edad"
-              className={selectClass}
-              labelClassName={compactLabelClass}
-              value={lifeStage ?? ""}
-              onChange={(value) => setLifeStage((value as LifeStage) || undefined)}
-              options={[
-                { value: "", label: "Cualquiera" },
-                ...Object.values(LifeStage).map((value) => ({ value, label: lifeStageLabel(value, species) })),
-              ]}
-            />
-          </div>
+            <div className="min-w-36 flex-1">
+              <Select
+                id="filter-life-stage"
+                label="Edad"
+                className={selectClass}
+                labelClassName={compactLabelClass}
+                value={lifeStage ?? ""}
+                onChange={(value) => setLifeStage((value as LifeStage) || undefined)}
+                options={[
+                  { value: "", label: "Cualquiera" },
+                  ...Object.values(LifeStage).map((value) => ({ value, label: lifeStageLabel(value, species) })),
+                ]}
+              />
+            </div>
 
-          <LocationSelector provinces={provinces} value={location} onChange={setLocation} variant="filter" />
+            <LocationSelector provinces={provinces} value={location} onChange={setLocation} variant="filter" />
 
-          <Button type="submit" variant="cta" size="sm" className="w-full sm:w-auto">
-            Buscar
-          </Button>
-        </div>
-      </form>
-    </section>
+            <Button type="submit" variant="cta" size="sm" className="w-full sm:w-auto">
+              Buscar
+            </Button>
+          </div>
+        </form>
+      </section>
+    </>
   );
 }
