@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowsPointingOutIcon, PhotoIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { FileImage, Images, Star } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import { ChangeEvent, useCallback, useEffect, useRef, useState } from "react";
-import { FieldError, FieldHelp } from "@/app/components/ui/form-field";
+import { FieldError } from "@/app/components/ui/form-field";
 import PhotoCropDialog, { CropRequest } from "@/app/components/ui/photo-crop-dialog";
 import {
   ACCEPTED_PHOTO_TYPES,
@@ -166,10 +167,22 @@ export default function PhotoPicker({
 
   return (
     <div className="flex flex-col gap-5">
-      <FieldHelp id="photos-help">
-        Opcional. Hasta {MAX_PHOTOS} fotos: {PHOTO_RULES_TEXT} Las fotos van verticales (3:4): al elegir cada una
-        vas a poder ubicarla. La primera va a ser la portada.
-      </FieldHelp>
+      <ul id="photos-help" className="flex flex-col gap-2.5 text-[15px] leading-snug">
+        <li className="flex items-start gap-2.5">
+          <Images aria-hidden={true} weight="bold" className="mt-px h-5 w-5 shrink-0 text-primary" />
+          <span>
+            <span>Hasta {MAX_PHOTOS} fotos. </span> (son opcionales)
+          </span>
+        </li>
+        <li className="flex items-start gap-2.5">
+          <FileImage aria-hidden={true} weight="bold" className="mt-px h-5 w-5 shrink-0 text-primary" />
+          <span>{PHOTO_RULES_TEXT}</span>
+        </li>
+        <li className="flex items-start gap-2.5">
+          <Star aria-hidden={true} weight="bold" className="mt-px h-5 w-5 shrink-0 text-primary" />
+          <span>La primera va a ser la portada.</span>
+        </li>
+      </ul>
 
       <div className="flex flex-wrap items-center gap-4">
         <label
