@@ -22,8 +22,7 @@ export function statusConfirmTitle(petName: string, status: AdoptionStatus): str
 
 export function statusConfirmText(sex: PetSex, status: AdoptionStatus): string {
   return status === AdoptionStatus.AVAILABLE
-    ? "La publicación saldrá de la lista de adopciones y nadie más va a poder escribirte por ella. " +
-        `Va a seguir en tu perfil como ${adopted(sex)}, y si hace falta la podés volver a poner en adopción.`
+    ? `La publicación va a seguir en tu perfil como «${adopted(sex)}» y la podés volver a poner en adopción.`
     : "Va a volver a aparecer en la lista de adopciones y te van a poder escribir por ella.";
 }
 
