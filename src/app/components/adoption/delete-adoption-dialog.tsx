@@ -67,22 +67,22 @@ export default function DeleteAdoptionDialog({
       <div aria-hidden="true" className="fixed inset-0 bg-zinc-900/60" />
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <DialogPanel className="w-full max-w-md overflow-hidden rounded-card border-3 border-ink bg-surface shadow-panel">
-          <div className="halftone flex h-24 items-center justify-center border-b-3 border-ink bg-danger">
+          <div className="halftone hidden h-24 items-center justify-center border-b-3 border-ink bg-danger md:flex">
             <span className="flex size-16 items-center justify-center rounded-full border-3 border-ink bg-surface shadow-hard">
               <Trash aria-hidden={true} weight="bold" className="h-7 w-7 text-ink" />
             </span>
           </div>
-          <div className="flex flex-col gap-4 p-6">
-            <DialogTitle className="font-display text-3xl leading-tight text-primary">
+          <div className="flex flex-col gap-3 p-5 md:gap-4 md:p-6">
+            <DialogTitle className="font-display text-[24px] leading-tight text-primary md:text-3xl">
               {deleteConfirmTitle(petName)}
             </DialogTitle>
-            <Description className="text-[15px] leading-relaxed text-ink-soft">{DELETE_CONFIRM_TEXT}</Description>
+            <Description className="text-sm leading-relaxed text-ink-soft md:text-[15px]">{DELETE_CONFIRM_TEXT}</Description>
             {error && <FieldError>{error}</FieldError>}
-            <div className="flex flex-wrap justify-end gap-3">
-              <Button variant="secondary" onClick={close} disabled={pending}>
+            <div className="mt-1 grid grid-cols-2 gap-2.5 md:mt-0 md:flex md:flex-wrap md:justify-end md:gap-3">
+              <Button variant="secondary" onClick={close} disabled={pending} className="max-md:min-h-11 max-md:px-3 max-md:text-[15px]">
                 Cancelar
               </Button>
-              <Button variant="danger" onClick={confirm} disabled={pending}>
+              <Button variant="danger" onClick={confirm} disabled={pending} className="max-md:min-h-11 max-md:px-3 max-md:text-[15px]">
                 {pending ? "Eliminando…" : DELETE_CONFIRM_BUTTON}
               </Button>
             </div>

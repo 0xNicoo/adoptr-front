@@ -36,10 +36,9 @@ describe("confirmación", () => {
   it("al marcar como adoptada", () => {
     expect(statusConfirmTitle("Muni", AVAILABLE)).toBe("¿Muni ya tiene familia?");
     expect(statusConfirmText(PetSex.FEMALE, AVAILABLE)).toBe(
-      "La publicación saldrá de la lista de adopciones y nadie más va a poder escribirte por ella. " +
-        "Va a seguir en tu perfil como adoptada, y si hace falta la podés volver a poner en adopción.",
+      "La publicación va a seguir en tu perfil como «adoptada» y la podés volver a poner en adopción.",
     );
-    expect(statusConfirmText(PetSex.MALE, AVAILABLE)).toContain("como adoptado,");
+    expect(statusConfirmText(PetSex.MALE, AVAILABLE)).toContain("como «adoptado»");
     expect(statusConfirmButton(PetSex.FEMALE, AVAILABLE)).toBe("Sí, fue adoptada");
     expect(statusConfirmButton(PetSex.MALE, AVAILABLE)).toBe("Sí, fue adoptado");
   });
