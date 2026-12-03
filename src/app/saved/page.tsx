@@ -26,7 +26,7 @@ async function load(query: SavedQuery): Promise<Loaded> {
 }
 
 const pill =
-  "inline-flex min-h-11 items-center justify-center rounded-full border-3 border-ink px-5 font-bold " +
+  "inline-flex min-h-11 w-full items-center justify-center rounded-full border-3 border-ink px-2 text-[15px] font-bold sm:w-auto sm:px-5 sm:text-base " +
   "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-teal";
 
 function SpeciesFilter({ species }: { species: Species | null }) {
@@ -36,8 +36,8 @@ function SpeciesFilter({ species }: { species: Species | null }) {
     { label: "Gatos", value: Species.CAT },
   ];
   return (
-    <nav aria-label="Filtrar guardadas">
-      <ul className="flex flex-wrap gap-2.5">
+    <nav aria-label="Filtrar guardadas" className="w-full sm:w-auto">
+      <ul className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
         {options.map((option) => {
           const active = species === option.value;
           return (
@@ -63,10 +63,10 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   if (result.kind === "unauthenticated") redirect("/login");
 
   return (
-    <div className="mx-auto flex max-w-[1560px] flex-col gap-8 px-4 pt-12 pb-16 md:px-6">
+    <div className="mx-auto flex max-w-[1560px] flex-col gap-5 px-5 pt-5 pb-16 md:gap-8 md:px-6 md:pt-12">
       {result.kind === "error" ? (
         <>
-          <h1 className="font-display text-[44px] leading-tight text-primary md:text-[52px]">Guardadas</h1>
+          <h1 className="font-display text-[36px] leading-tight text-primary md:text-[52px]">Guardadas</h1>
           <div role="alert" className="rounded-card border-3 border-ink bg-surface p-8 shadow-panel">
             <h2 className="font-display text-3xl text-primary">No pudimos cargar tus guardadas</h2>
             <p className="mt-3 text-[17px]">Probá de nuevo en unos minutos.</p>

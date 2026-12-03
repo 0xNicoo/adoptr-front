@@ -45,14 +45,14 @@ export default function ProfileAdoptions({
   const href = (target: ProfileAdoptionsQuery) => profileAdoptionsHref(basePath, target);
 
   return (
-    <section aria-labelledby="profile-adoptions-title" className="flex min-w-0 flex-col gap-7">
+    <section aria-labelledby="profile-adoptions-title" className="flex min-w-0 flex-col gap-4 md:gap-7">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="profile-adoptions-title" className="font-display text-[42px] leading-tight text-primary">
+          <h2 id="profile-adoptions-title" className="font-display text-[34px] leading-tight text-primary md:text-[42px]">
             {texts.title}
           </h2>
           {list && list.totalItems > 0 && (
-            <p className="mt-1 text-[17px] text-ink-soft">{profileAdoptionsCountText(list.totalItems, query.status)}</p>
+            <p className="mt-1 text-[15px] text-ink-soft md:text-[17px]">{profileAdoptionsCountText(list.totalItems, query.status)}</p>
           )}
         </div>
         {action}
@@ -90,7 +90,7 @@ export default function ProfileAdoptions({
 }
 
 const pill =
-  "inline-flex min-h-11 items-center justify-center rounded-full border-3 border-ink px-5 font-bold " +
+  "inline-flex min-h-11 w-full items-center justify-center rounded-full border-3 border-ink px-2 text-sm font-bold sm:w-auto sm:px-5 sm:text-base " +
   "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-teal";
 
 function StatusFilter({
@@ -111,7 +111,7 @@ function StatusFilter({
   }));
   return (
     <nav aria-label="Filtrar publicaciones">
-      <ul className="flex flex-wrap gap-2.5">
+      <ul className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:gap-2.5">
         {options.map((option) => (
           <li key={option.label}>
             <Link

@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="mx-auto flex max-w-[1560px] flex-col gap-8 px-4 pt-12 pb-16 md:px-6" aria-busy="true">
+    <div className="mx-auto flex max-w-[1560px] flex-col gap-5 px-5 pt-5 pb-16 md:gap-8 md:px-6 md:pt-12" aria-busy="true">
       <p className="sr-only" role="status">
         Cargando tus guardadas…
       </p>

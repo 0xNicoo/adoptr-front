@@ -64,8 +64,8 @@ export default function SavedGrid({
 
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-5">
-        <h1 className="font-display text-[44px] leading-tight text-primary md:text-[52px]">Guardadas</h1>
+      <header className="flex flex-wrap items-end justify-between gap-3.5 md:gap-5">
+        <h1 className="font-display text-[36px] leading-tight text-primary md:text-[52px]">Guardadas</h1>
         {filters}
       </header>
 
