@@ -14,6 +14,7 @@ import {
 import LocationSelector from "@/app/components/location-selector";
 import Button from "@/app/components/ui/button";
 import { FieldError, FieldHelp, Label, RadioCard, RadioPill, inputClass, labelClass } from "@/app/components/ui/form-field";
+import StepProgress from "@/app/components/ui/step-progress";
 import { useToast } from "@/app/components/ui/toast";
 import { Province } from "@/lib/api/models/locality/province";
 import { Gender } from "@/lib/api/models/profile/gender";
@@ -41,6 +42,9 @@ import PhotoStep, { PhotoCircle } from "./photo-step";
 const STEPS = ["Tipo", "Datos", "Ubicación", "Descripción", "Foto", "Revisión"] as const;
 const PHOTO_STEP = 5;
 const LAST_STEP = STEPS.length;
+
+const exitLinkClass =
+  "inline-flex min-h-11 items-center px-1.5 font-semibold text-primary underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-cta";
 
 const STEP_SECTIONS: Partial<Record<number, ProfileSection>> = { 1: "type", 2: "data", 3: "location", 4: "description" };
 
@@ -282,9 +286,9 @@ export default function ProfileForm({
   if (done) {
     const name = isOrganization ? draft.organizationName.trim() : draft.firstName.trim();
     return (
-      <section className="mx-auto flex max-w-2xl flex-col items-start gap-5 rounded-card border-3 border-ink bg-surface p-8 shadow-panel md:p-11">
+      <section className="mx-auto flex max-w-2xl flex-col items-start gap-5 rounded-card border-3 border-ink bg-surface p-6 shadow-panel md:p-11">
         <span className="rounded-full border-2 border-ink bg-positive px-3.5 py-1.5 text-sm font-bold">Perfil creado</span>
-        <h1 ref={headingRef} tabIndex={-1} className="font-display text-5xl leading-tight text-primary outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="font-display text-[40px] leading-tight text-primary outline-none md:text-5xl">
           ¡Listo, {name}!
         </h1>
         <p className="text-[17px] leading-relaxed">
@@ -317,6 +321,8 @@ export default function ProfileForm({
   const error = (field: ProfileField) =>
     errors[field] ? <FieldError id={`${FIELD_IDS[field]}-error`}>{errors[field]}</FieldError> : null;
 
+  const exitHref = editing ? "/profile" : "/";
+
   const stepTitle = [
     "¿Quién crea este perfil?",
     isOrganization ? "Sobre la organización" : "Sobre vos",
@@ -327,20 +333,27 @@ export default function ProfileForm({
   ][step - 1];
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-7">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4 md:gap-7">
       <div className="flex flex-col gap-2.5">
-        <h1 className="font-display text-[40px] leading-tight text-primary md:text-[56px]">
-          {editing ? "Editá tu perfil" : "Completá tu perfil"}
-        </h1>
-        <p className="max-w-2xl text-[17px] leading-relaxed">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="font-display text-[28px] leading-tight text-primary md:text-[56px]">
+            {editing ? "Editá tu perfil" : "Completá tu perfil"}
+          </h1>
+          <Link href={exitHref} className={`shrink-0 text-[15px] md:hidden ${exitLinkClass}`}>
+            {editing ? "Cancelar" : "Más tarde"}
+          </Link>
+        </div>
+        <p className="hidden max-w-2xl text-[17px] leading-relaxed md:block">
           {editing
             ? "Los cambios se ven en tu perfil, en tus publicaciones y en tus chats."
             : "Lo cargás una sola vez y es lo que ven los demás cuando publicás una mascota o cuando te interesa adoptar."}
         </p>
       </div>
 
+      {!editing && <StepProgress steps={STEPS} current={step} className="md:hidden" />}
+
       {!editing && (
-        <ol aria-label="Pasos" className="flex justify-between gap-3 md:grid md:grid-cols-6">
+        <ol aria-label="Pasos" className="hidden gap-3 md:grid md:grid-cols-6">
           {STEPS.map((label, index) => {
             const number = index + 1;
             const state = number < step ? "done" : number === step ? "current" : "todo";
@@ -366,9 +379,9 @@ export default function ProfileForm({
 
       <section
         aria-labelledby="step-title"
-        className="flex flex-col gap-7 rounded-card border-3 border-ink bg-surface p-6 shadow-card md:p-9 md:shadow-panel"
+        className="flex flex-col gap-5 md:gap-7 md:rounded-card md:border-3 md:border-ink md:bg-surface md:p-9 md:shadow-panel"
       >
-        <h2 id="step-title" ref={headingRef} tabIndex={-1} className="font-display text-[34px] leading-tight outline-none md:text-[38px]">
+        <h2 id="step-title" ref={headingRef} tabIndex={-1} className="font-display text-[30px] leading-tight outline-none md:text-[38px]">
           {stepTitle}
         </h2>
 
@@ -629,30 +642,27 @@ export default function ProfileForm({
           </div>
         )}
 
-        <div className="flex flex-col-reverse items-stretch gap-4 border-t-3 border-ink pt-6 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-3 border-t-3 border-ink bg-surface px-5 pt-3 pb-[max(1.75rem,env(safe-area-inset-bottom))] md:static md:z-auto md:items-center md:justify-between md:bg-transparent md:px-0 md:pt-6 md:pb-0">
+          <div className="contents md:flex md:flex-wrap md:items-center md:gap-3">
             {!editing && step > 1 && (
-              <Button variant="secondary" onClick={() => goTo(step - 1)} disabled={pending}>
+              <Button variant="secondary" onClick={() => goTo(step - 1)} disabled={pending} className="flex-1 md:flex-none">
                 Atrás
               </Button>
             )}
-            <Link
-              href={editing ? "/profile" : "/"}
-              className="inline-flex min-h-11 items-center px-1.5 font-semibold text-primary underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-cta"
-            >
+            <Link href={exitHref} className={`max-md:hidden ${exitLinkClass}`}>
               {editing ? "Cancelar" : "Completar más tarde"}
             </Link>
           </div>
           {editing && step < LAST_STEP ? (
-            <Button variant="cta" onClick={backToReview}>
+            <Button variant="cta" onClick={backToReview} className="flex-2 md:flex-none">
               Volver a la revisión
             </Button>
           ) : step < LAST_STEP ? (
-            <Button variant="cta" onClick={next}>
+            <Button variant="cta" onClick={next} className="flex-2 md:flex-none">
               Siguiente
             </Button>
           ) : (
-            <Button variant="cta" onClick={submit} disabled={pending}>
+            <Button variant="cta" onClick={submit} disabled={pending} className="flex-2 md:flex-none">
               {savingPhoto
                 ? "Subiendo la foto…"
                 : pending
