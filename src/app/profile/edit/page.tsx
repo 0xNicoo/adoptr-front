@@ -41,7 +41,7 @@ export default async function EditProfilePage() {
   if (result.kind === "no-profile") redirect("/profile/new");
 
   return (
-    <div className="halftone min-h-[calc(100vh-5rem)] bg-paper px-4 pt-12 pb-16">
+    <div className="halftone min-h-[calc(100vh-5rem)] bg-paper px-5 pt-5 pb-36 md:px-4 md:pt-12 md:pb-16">
       {result.kind === "ok" ? (
         <ProfileForm
           provinces={result.provinces}
