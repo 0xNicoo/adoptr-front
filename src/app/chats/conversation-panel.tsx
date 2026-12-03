@@ -3,7 +3,6 @@
 import { ArrowLeft, PaperPlaneRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { type FormEvent, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from "react";
-import Button from "@/app/components/ui/button";
 import { ChatMessage, Conversation } from "@/lib/api/models/chat/chat";
 import {
   MAX_MESSAGE_LENGTH,
@@ -50,7 +49,7 @@ export default function ConversationPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center gap-3 border-b-3 border-ink px-4 py-3 md:px-5">
+      <header className="flex items-center gap-1.5 border-b-3 border-ink bg-surface py-2 pr-3 pl-1.5 md:gap-3 md:px-5 md:py-3">
         <Link
           href={backHref}
           onClick={(event) => {
@@ -58,36 +57,46 @@ export default function ConversationPanel({
             onBack(backHref);
           }}
           aria-label="Volver a la lista de chats"
-          className={`-ml-1 flex size-11 shrink-0 items-center justify-center rounded-full md:hidden ${focusRing}`}
+          className={`flex size-11 shrink-0 items-center justify-center rounded-full md:hidden ${focusRing}`}
         >
           <ArrowLeft aria-hidden={true} weight="bold" className="h-5 w-5" />
         </Link>
-        <PersonAvatar name={counterpart.displayName} seed={counterpart.profileId} photoUrl={counterpart.photoUrl} />
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate text-lg font-bold">{counterpart.displayName}</h2>
-          <p className="truncate text-sm text-ink-soft">{counterpartSubtitle(conversation)}</p>
+        <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 md:gap-3">
+          <span className="md:hidden">
+            <PersonAvatar name={counterpart.displayName} seed={counterpart.profileId} photoUrl={counterpart.photoUrl} size="sm" />
+          </span>
+          <span className="hidden md:block">
+            <PersonAvatar name={counterpart.displayName} seed={counterpart.profileId} photoUrl={counterpart.photoUrl} />
+          </span>
+          <div className="flex min-w-0 flex-col items-start">
+            <h2 className="text-[17px] leading-tight font-bold wrap-anywhere md:text-lg">
+              <Link
+                href={`/profiles/${counterpart.profileId}`}
+                className={`rounded-sm underline decoration-2 underline-offset-3 ${focusRing}`}
+              >
+                {counterpart.displayName}
+              </Link>
+            </h2>
+            <p className="text-[13px] text-ink-soft md:text-sm">{counterpartSubtitle(conversation)}</p>
+          </div>
         </div>
-        <Button href={`/profiles/${counterpart.profileId}`} variant="secondary" size="sm" className="shrink-0">
-          Ver perfil
-        </Button>
       </header>
 
-      <div className="flex items-center gap-3 border-b-2 border-disabled bg-surface px-4 py-2.5 md:px-5">
-        <PetThumb publication={publication} size="sm" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px]">
-            <strong>{publicationName(publication)}</strong> · {publicationStatusLabel(publication)}
-          </p>
-          {thread.facts && <p className="truncate text-sm text-ink-soft">{thread.facts}</p>}
-        </div>
-        {!publication.deleted && (
-          <Link
-            href={`/adoptions/${publication.id}`}
-            className={`shrink-0 text-[15px] font-bold text-primary underline underline-offset-3 ${focusRing}`}
-          >
-            Ver publicación
-          </Link>
-        )}
+      <div className="flex items-center gap-2.5 border-b-2 border-disabled bg-surface px-4 py-1.5 md:gap-3 md:px-5 md:py-2.5">
+        <PetThumb publication={publication} size="xs" />
+        <p className="min-w-0 flex-1 truncate text-sm md:text-[15px]">
+          {publication.deleted ? (
+            <strong>{publicationName(publication)}</strong>
+          ) : (
+            <Link
+              href={`/adoptions/${publication.id}`}
+              className={`rounded-sm font-bold text-primary underline underline-offset-3 ${focusRing}`}
+            >
+              {publicationName(publication)}
+            </Link>
+          )}{" "}
+          · {publicationStatusLabel(publication)}
+        </p>
       </div>
 
       {banner}
@@ -240,7 +249,10 @@ function Composer({ counterpart, onSend }: { counterpart: string; onSend: (body:
   }
 
   return (
-    <form onSubmit={send} className="border-t-3 border-ink bg-surface px-4 py-3 md:px-5">
+    <form
+      onSubmit={send}
+      className="border-t-3 border-ink bg-surface px-3 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-5 md:py-3"
+    >
       {error && (
         <p role="alert" className="mb-2 text-sm font-semibold text-danger">
           {error}

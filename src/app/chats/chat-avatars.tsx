@@ -13,8 +13,8 @@ const ART: Record<Species, string> = {
   [Species.CAT]: "/illustrations/gatos/gato-crema.svg",
 };
 
-export function PetThumb({ publication, size = "md" }: { publication: ConversationPublication; size?: "sm" | "md" }) {
-  const box = size === "sm" ? "size-11" : "size-14";
+export function PetThumb({ publication, size = "md" }: { publication: ConversationPublication; size?: "xs" | "sm" | "md" }) {
+  const box = size === "xs" ? "size-8 md:size-11" : size === "sm" ? "size-11" : "size-14";
   const art = publication.species ? ART[publication.species] : null;
   return (
     <span
@@ -56,10 +56,12 @@ export function PersonAvatar({
 }
 
 /** Contador de no leídos: círculo naranja con el número (texto para lectores de pantalla). */
-export function UnreadCount({ count, label }: { count: number; label: string }) {
+export function UnreadCount({ count, label, className = "" }: { count: number; label: string; className?: string }) {
   if (count <= 0) return null;
   return (
-    <span className="inline-flex min-w-6 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-cta px-1.5 text-[13px] leading-5 font-bold text-ink">
+    <span
+      className={`inline-flex min-w-6 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-cta px-1.5 text-[13px] leading-5 font-bold text-ink ${className}`}
+    >
       {count > 99 ? "99+" : count}
       <span className="sr-only"> {label}</span>
     </span>
