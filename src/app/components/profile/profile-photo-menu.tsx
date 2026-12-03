@@ -69,11 +69,11 @@ export default function ProfilePhotoMenu({
 
   return (
     <>
-      <Menu as="div" className="absolute right-0 bottom-0">
+      <Menu as="div" className="absolute -right-1.5 -bottom-1.5 md:right-0 md:bottom-0">
         <MenuButton
           aria-label={pending ? "Guardando la foto…" : "Editar foto de perfil"}
           disabled={pending}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full border-3 border-ink bg-cta shadow-hard focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-teal disabled:cursor-wait disabled:bg-disabled data-open:bg-accent-mustard"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full border-3 border-ink bg-cta shadow-hard md:size-11 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-teal disabled:cursor-wait disabled:bg-disabled data-open:bg-accent-mustard"
         >
           <PencilSimple aria-hidden={true} weight="bold" className={`h-5 w-5 ${pending ? "animate-pulse" : ""}`} />
         </MenuButton>

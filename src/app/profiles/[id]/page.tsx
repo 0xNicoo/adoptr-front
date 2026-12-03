@@ -64,7 +64,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pa
 
   if (result.kind === "error") {
     return (
-      <div className="mx-auto max-w-7xl px-4 pt-12 pb-16 md:px-6">
+      <div className="mx-auto max-w-7xl px-5 pt-5 pb-16 md:px-6 md:pt-12">
         <div role="alert" className="rounded-card border-3 border-ink bg-surface p-8 shadow-panel">
           <h1 className="font-display text-3xl text-primary">No pudimos cargar este perfil</h1>
           <p className="mt-3 text-[17px]">Probá de nuevo en unos minutos.</p>
@@ -76,7 +76,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pa
   const { profile } = result;
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-12 pb-16 md:px-6 lg:grid-cols-[380px_1fr] lg:items-start">
+    <div className="mx-auto grid max-w-7xl gap-8 px-5 pt-5 pb-16 md:gap-10 md:px-6 md:pt-12 lg:grid-cols-[380px_1fr] lg:items-start">
       <ProfileCard profile={profile} />
       <ProfileAdoptions
         basePath={`/profiles/${profile.id}`}
