@@ -1,7 +1,7 @@
 'use server';
 
-import { login } from '@/lib/api/calls/auth';
-import { LoginInput } from '@/lib/api/models/auth/auth';
+import { loginWithGoogle } from '@/lib/api/calls/auth';
+import type { GoogleLoginInput } from '@/lib/api/models/auth/auth';
 import { setAccessToken, clearAccessToken } from '@/lib/auth/session';
 
 export type LoginResult = { hasProfile: boolean };
@@ -11,10 +11,10 @@ export type LoginResult = { hasProfile: boolean };
  * Devuelve solo si el usuario ya tiene perfil, para decidir adónde ir: lo que retorna
  * una server action llega al navegador, y el JWT solo debe vivir en la cookie.
  */
-export async function loginAction({ token, provider }: LoginInput): Promise<LoginResult> {
-  const auth = await login({ token, provider });
-  await setAccessToken({ token: auth.token });
-  return { hasProfile: auth.user.profile !== null };
+export async function loginAction({ idToken }: GoogleLoginInput): Promise<LoginResult> {
+  const { token, hasProfile } = await loginWithGoogle({ idToken });
+  await setAccessToken({ token });
+  return { hasProfile };
 }
 
 export async function logoutAction() {

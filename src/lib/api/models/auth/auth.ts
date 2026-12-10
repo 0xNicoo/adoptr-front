@@ -1,11 +1,8 @@
-import { User } from "../user/user";
-
-export interface Auth {
+export interface LoginSession {
   token: string;
-  user: User;
-} 
+  hasProfile: boolean;
+}
 
-export interface LoginInput {
-  token: string;
-  provider: string;
+export interface GoogleLoginInput {
+  idToken: string;
 }

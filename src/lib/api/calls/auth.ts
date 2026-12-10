@@ -1,11 +1,11 @@
-import 'server-only'
+import 'server-only';
 import { apiRequest } from '../api';
-import { Auth, LoginInput  } from '../models/auth/auth';
+import type { GoogleLoginInput, LoginSession } from '../models/auth/auth';
 
-export async function login({ token, provider }: LoginInput): Promise<Auth> {
-  const response = await apiRequest<Auth>('/auth/oauth', 'POST', { token, provider }, 'application/json', false);
-  if (!response.data) {
-    throw new Error('Error al consultar a la api');
+export async function loginWithGoogle({ idToken }: GoogleLoginInput): Promise<LoginSession> {
+  const { data } = await apiRequest<LoginSession>('/auth/google', 'POST', { idToken }, 'application/json', false);
+  if (!data || typeof data.token !== 'string' || !data.token || typeof data.hasProfile !== 'boolean') {
+    throw new Error('Respuesta de sesión inválida');
   }
-  return response.data;
+  return data;
 }

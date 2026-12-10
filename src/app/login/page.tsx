@@ -42,7 +42,7 @@ export default function LoginPage() {
   const handleCredentialResponse = useCallback(async (response: GoogleCredentialResponse) => {
     setStatus("signing-in");
     try {
-      const { hasProfile } = await loginAction({ token: response.credential, provider: "google" });
+      const { hasProfile } = await loginAction({ idToken: response.credential });
       window.location.href = hasProfile ? "/profile" : "/profile/new";
     } catch {
       setStatus("error");

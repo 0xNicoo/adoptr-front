@@ -12,7 +12,7 @@ API_URL=http://localhost:8081
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=<tu-client-id-de-Google>
 ```
 
-El Client ID es público; **no** colocar secretos de cliente ni JWT allí. El backend aún no valida el audience del ID token: no considerar seguro el login para producción. Ver [integración](docs/arquitectura/integracion.md).
+El Client ID es público; **no** colocar secretos de cliente ni JWT allí. Usá el mismo valor que `GOOGLE_CLIENT_ID` en el backend del entorno: la API valida que el ID token haya sido emitido para ese cliente. Este frontend usa `POST /auth/google`; requiere el backend actualizado. Ver [integración](docs/arquitectura/integracion.md).
 
 ```bash
 npm ci
