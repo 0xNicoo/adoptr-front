@@ -1,0 +1,164 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState } from "react";
+import LocationSelector, { LocationValue } from "@/app/components/location-selector";
+import Button from "@/app/components/ui/button";
+import Select from "@/app/components/ui/select";
+import { compactInputClass, compactLabelClass } from "@/app/components/ui/form-field";
+import CatalogFiltersMobile from "./catalog-filters-mobile";
+import { CATALOG_PATH, CatalogFilters as Filters, catalogHref } from "@/lib/adoption/catalog-query";
+import { SIZE_LABEL, lifeStageLabel } from "@/lib/adoption/labels";
+import { LifeStage } from "@/lib/api/models/adoption/life-stage";
+import { PetSex } from "@/lib/api/models/adoption/pet-sex";
+import { PetSize } from "@/lib/api/models/adoption/pet-size";
+import { Species } from "@/lib/api/models/adoption/species";
+import { Locality } from "@/lib/api/models/locality/locality";
+import { Province } from "@/lib/api/models/locality/province";
+
+const SPECIES_OPTIONS: { value: Species | null; label: string }[] = [
+  { value: null, label: "Todos" },
+  { value: Species.DOG, label: "Perros" },
+  { value: Species.CAT, label: "Gatos" },
+];
+
+export default function CatalogFilters({
+  provinces,
+  initial,
+  initialLocality,
+}: {
+  provinces: Province[];
+  initial: Filters;
+  initialLocality: Locality | null;
+}) {
+  const router = useRouter();
+  const [species, setSpecies] = useState<Species | undefined>(initial.species);
+  const [size, setSize] = useState<PetSize | undefined>(initial.size);
+  const [sex, setSex] = useState<PetSex | undefined>(initial.sex);
+  const [lifeStage, setLifeStage] = useState<LifeStage | undefined>(initial.lifeStage);
+  const [location, setLocation] = useState<LocationValue>({
+    provinceId: initial.provinceId ?? null,
+    locality: initialLocality,
+  });
+
+  function chooseSpecies(next: Species | undefined) {
+    setSpecies(next);
+    if (next !== Species.DOG) setSize(undefined);
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    router.push(
+      catalogHref({
+        filters: {
+          species,
+          size: species === Species.DOG ? size : undefined,
+          sex,
+          lifeStage,
+          provinceId: location.provinceId ?? undefined,
+          localityId: location.locality?.id,
+        },
+        page: 1,
+      }),
+    );
+  }
+
+  const selectClass = compactInputClass;
+
+  return (
+    <>
+      <CatalogFiltersMobile provinces={provinces} initial={initial} initialLocality={initialLocality} />
+      <section aria-label="Filtros" className="hidden rounded-card border-3 border-ink bg-surface p-5 shadow-card md:block">
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <fieldset>
+              <legend className="sr-only">Especie</legend>
+              <div className="flex flex-wrap gap-2">
+                {SPECIES_OPTIONS.map((option) => (
+                  <label
+                    key={option.label}
+                    className={
+                      "inline-flex min-h-11 cursor-pointer items-center rounded-full border-[2.5px] border-ink bg-surface px-4 text-[15px] font-bold " +
+                      "has-checked:bg-ink has-checked:text-surface " +
+                      "has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent-teal"
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="species"
+                      className="sr-only"
+                      checked={species === (option.value ?? undefined)}
+                      onChange={() => chooseSpecies(option.value ?? undefined)}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <Link
+              href={CATALOG_PATH}
+              className="min-h-11 px-1.5 py-2.5 text-[15px] font-semibold text-primary underline underline-offset-3 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-accent-teal"
+            >
+              Limpiar filtros
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap items-end gap-3">
+            {species === Species.DOG && (
+              <div className="min-w-32 flex-1">
+                <Select
+                  id="filter-size"
+                  label="Tamaño"
+                  className={selectClass}
+                  labelClassName={compactLabelClass}
+                  value={size ?? ""}
+                  onChange={(value) => setSize((value as PetSize) || undefined)}
+                  options={[
+                    { value: "", label: "Cualquiera" },
+                    ...Object.values(PetSize).map((value) => ({ value, label: SIZE_LABEL[value] })),
+                  ]}
+                />
+              </div>
+            )}
+            <div className="min-w-32 flex-1">
+              <Select
+                id="filter-sex"
+                label="Sexo"
+                className={selectClass}
+                labelClassName={compactLabelClass}
+                value={sex ?? ""}
+                onChange={(value) => setSex((value as PetSex) || undefined)}
+                options={[
+                  { value: "", label: "Cualquiera" },
+                  { value: PetSex.MALE, label: "Macho" },
+                  { value: PetSex.FEMALE, label: "Hembra" },
+                ]}
+              />
+            </div>
+            <div className="min-w-36 flex-1">
+              <Select
+                id="filter-life-stage"
+                label="Edad"
+                className={selectClass}
+                labelClassName={compactLabelClass}
+                value={lifeStage ?? ""}
+                onChange={(value) => setLifeStage((value as LifeStage) || undefined)}
+                options={[
+                  { value: "", label: "Cualquiera" },
+                  ...Object.values(LifeStage).map((value) => ({ value, label: lifeStageLabel(value, species) })),
+                ]}
+              />
+            </div>
+
+            <LocationSelector provinces={provinces} value={location} onChange={setLocation} variant="filter" />
+
+            <Button type="submit" variant="cta" size="sm" className="w-full sm:w-auto">
+              Buscar
+            </Button>
+          </div>
+        </form>
+      </section>
+    </>
+  );
+}
