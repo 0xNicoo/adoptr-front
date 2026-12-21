@@ -86,20 +86,20 @@ export default function ReportDialog({
   return (
     <Dialog open={open} onClose={close} className="relative z-50">
       <div aria-hidden="true" className="fixed inset-0 bg-zinc-900/60" />
-      <div className="fixed inset-0 flex items-center justify-center p-4 md:p-5">
-        <DialogPanel className="max-h-[calc(100dvh-2rem)] w-full max-w-[600px] overflow-y-auto rounded-card border-3 border-ink bg-surface shadow-panel">
-          <div className="halftone flex items-center gap-3.5 border-b-3 border-ink bg-accent-mustard px-5 py-4 md:px-6">
+      <div className="fixed inset-0 flex items-end justify-center md:items-center md:p-5">
+        <DialogPanel className="max-h-[90dvh] w-full overflow-y-auto rounded-t-card border-t-3 border-ink bg-surface md:max-h-[calc(100dvh-2rem)] md:max-w-[520px] md:rounded-card md:border-3 md:shadow-panel">
+          <div className="halftone flex items-center gap-3 border-b-3 border-ink bg-accent-mustard px-4 py-2.5 md:px-5 md:py-3">
             <span
               aria-hidden="true"
-              className="flex size-13 shrink-0 items-center justify-center rounded-full border-3 border-ink bg-surface"
+              className="hidden size-10 shrink-0 items-center justify-center rounded-full border-3 border-ink bg-surface md:flex"
             >
-              <Flag weight="bold" className="h-6 w-6 text-ink" />
+              <Flag weight="bold" className="h-5 w-5 text-ink" />
             </span>
             <div className="min-w-0 grow">
-              <DialogTitle className="font-display text-[28px] leading-tight md:text-[32px]">
+              <DialogTitle className="font-display text-[22px] leading-tight md:text-2xl">
                 Reportar a {petName}
               </DialogTitle>
-              <Description className="mt-0.5 text-[15px]">Contanos qué pasa con esta publicación.</Description>
+              <Description className="text-sm">Contanos qué pasa con esta publicación.</Description>
             </div>
             <button
               type="button"
@@ -112,15 +112,15 @@ export default function ReportDialog({
             </button>
           </div>
 
-          <div className="flex flex-col gap-4 px-5 pt-5 pb-6 md:px-6">
-            <fieldset aria-describedby={reasonMissing ? "report-reason-error" : undefined} className="flex flex-col gap-2.5">
-              <legend className="mb-2.5 text-[17px] font-bold">Motivo</legend>
+          <div className="flex flex-col gap-3 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:gap-3.5 md:px-5 md:pt-4 md:pb-5">
+            <fieldset aria-describedby={reasonMissing ? "report-reason-error" : undefined} className="flex flex-col gap-2">
+              <legend className="mb-2 text-base font-bold">Motivo</legend>
               {reasons.map((r) => {
                 const checked = reason === r.code;
                 return (
                   <label
                     key={r.code}
-                    className={`relative flex cursor-pointer items-start gap-3.5 rounded-field px-4 py-3 has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent-teal ${
+                    className={`relative flex cursor-pointer items-center gap-3 rounded-field px-3.5 py-2 md:items-start has-focus-visible:outline-3 has-focus-visible:outline-offset-4 has-focus-visible:outline-accent-teal ${
                       checked
                         ? "border-3 border-ink bg-paper shadow-hard"
                         : `border-[2.5px] bg-white ${reasonMissing ? "border-danger" : "border-ink"}`
@@ -139,13 +139,13 @@ export default function ReportDialog({
                     />
                     <span
                       aria-hidden="true"
-                      className="mt-0.5 flex size-[22px] shrink-0 items-center justify-center rounded-full border-3 border-ink bg-white"
+                      className="flex size-5 shrink-0 md:mt-0.5 items-center justify-center rounded-full border-3 border-ink bg-white"
                     >
                       <span className={`size-2.5 rounded-full ${checked ? "bg-cta" : "bg-transparent"}`} />
                     </span>
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="text-base font-bold">{r.label}</span>
-                      <span className="text-sm leading-snug text-ink-soft">{r.description}</span>
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-[15px] font-bold">{r.label}</span>
+                      <span className="hidden text-[13px] leading-snug text-ink-soft md:block">{r.description}</span>
                     </span>
                   </label>
                 );
@@ -162,20 +162,20 @@ export default function ReportDialog({
             )}
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="report-comment" className="text-[17px] font-bold">
+              <label htmlFor="report-comment" className="text-base font-bold">
                 Comentario <span className="font-normal text-ink-soft">(opcional)</span>
               </label>
               <textarea
                 id="report-comment"
-                rows={3}
+                rows={2}
                 maxLength={REPORT_COMMENT_MAX}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 aria-describedby="report-comment-help"
                 placeholder="Sumá lo que nos ayude a revisarla"
-                className="resize-y rounded-field border-3 border-ink bg-white px-3.5 py-3 text-base text-ink focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-teal"
+                className="resize-y rounded-field border-3 border-ink bg-white px-3.5 py-2.5 text-base text-ink focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-accent-teal"
               />
-              <div id="report-comment-help" className="flex justify-between gap-3 text-sm text-ink-soft">
+              <div id="report-comment-help" className="flex justify-between gap-3 text-[13px] text-ink-soft">
                 <span>Quien publicó no va a saber que lo reportaste.</span>
                 <span>
                   {comment.length}/{REPORT_COMMENT_MAX}
@@ -185,11 +185,11 @@ export default function ReportDialog({
 
             {error && <FieldError>{error}</FieldError>}
 
-            <div className="mt-1 flex flex-wrap justify-end gap-3">
-              <Button variant="secondary" onClick={close} disabled={pending}>
+            <div className="flex flex-wrap justify-end gap-3">
+              <Button variant="secondary" size="sm" onClick={close} disabled={pending}>
                 Cancelar
               </Button>
-              <Button variant="cta" onClick={send} disabled={pending}>
+              <Button variant="cta" size="sm" onClick={send} disabled={pending}>
                 {pending ? "Enviando…" : "Enviar reporte"}
               </Button>
             </div>
