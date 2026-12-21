@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReportRequest, canReport, isAlreadyReported, reportErrorMessage } from "./report";
+import { buildReportRequest, canReport, isAlreadyReported, reportErrorMessage, reportFailureOutcome } from "./report";
 
 describe("canReport", () => {
   it("permite reportar una ajena en adopción", () => expect(canReport({ owner: false, adopted: false })).toBe(true));
@@ -35,4 +35,12 @@ describe("reportErrorMessage", () => {
 describe("isAlreadyReported", () => {
   it("reconoce el reporte repetido", () => expect(isAlreadyReported("REPORT_ALREADY_EXISTS")).toBe(true));
   it("no confunde otros códigos", () => expect(isAlreadyReported("REPORT_NOT_REPORTABLE")).toBe(false));
+});
+
+describe("reportFailureOutcome", () => {
+  it("toma el reporte repetido como hecho", () => expect(reportFailureOutcome("REPORT_ALREADY_EXISTS")).toBe("reported"));
+  it.each(["REPORT_NOT_REPORTABLE", "PUBLICATION_NOT_FOUND"])("%s cierra, avisa y recarga", (code) =>
+    expect(reportFailureOutcome(code)).toBe("close-and-refresh"));
+  it.each(["REPORT_REASON_NOT_FOUND", "VALIDATION_ERROR", "UNKNOWN_ERROR"])("%s queda en el modal", (code) =>
+    expect(reportFailureOutcome(code)).toBe("show-error"));
 });

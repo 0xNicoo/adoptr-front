@@ -8,12 +8,13 @@ import { useState, useTransition } from "react";
 import { reportPublicationAction } from "@/actions/report";
 import Button from "@/app/components/ui/button";
 import { FieldError } from "@/app/components/ui/form-field";
+import { useToast } from "@/app/components/ui/toast";
 import type { ReportReason } from "@/lib/api/models/report/report-reason";
 import {
   REPORT_COMMENT_MAX,
   buildReportRequest,
-  isAlreadyReported,
   reportErrorMessage,
+  reportFailureOutcome,
 } from "@/lib/report/report";
 
 const REASON_REQUIRED = "Elegí un motivo para enviar el reporte.";
@@ -34,6 +35,7 @@ export default function ReportDialog({
   onReported: () => void;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [reason, setReason] = useState<string | null>(null);
   const [comment, setComment] = useState("");
   const [reasonMissing, setReasonMissing] = useState(false);
@@ -63,15 +65,21 @@ export default function ReportDialog({
     setError(null);
     startTransition(async () => {
       const result = await reportPublicationAction(publicationId, reason, comment);
-      if (result.ok || isAlreadyReported(result.code)) {
+      const outcome = result.ok ? "reported" : reportFailureOutcome(result.code);
+      if (result.ok || outcome === "reported") {
         reset();
         onReported();
         return;
       }
-      setError(reportErrorMessage(result.code));
-      if (result.code === "REPORT_NOT_REPORTABLE" || result.code === "PUBLICATION_NOT_FOUND") {
+      const message = reportErrorMessage(result.code);
+      if (outcome === "close-and-refresh") {
+        reset();
+        onClose();
+        toast(message);
         router.refresh();
+        return;
       }
+      setError(message);
     });
   }
 

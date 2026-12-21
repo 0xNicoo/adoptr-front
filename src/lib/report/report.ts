@@ -47,3 +47,11 @@ export function reportErrorMessage(code: string): string {
       return "No pudimos enviar el reporte. Probá de nuevo.";
   }
 }
+
+export type ReportFailureOutcome = "reported" | "close-and-refresh" | "show-error";
+
+export function reportFailureOutcome(code: string): ReportFailureOutcome {
+  if (isAlreadyReported(code)) return "reported";
+  if (code === "REPORT_NOT_REPORTABLE" || code === "PUBLICATION_NOT_FOUND") return "close-and-refresh";
+  return "show-error";
+}
