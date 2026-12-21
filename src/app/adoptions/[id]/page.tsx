@@ -17,6 +17,10 @@ import { Conversation } from "@/lib/api/models/chat/chat";
 import { chatsHref, conversationHref } from "@/lib/chat/chat-query";
 import ContactOwner from "@/app/components/chat/contact-owner";
 import { getAccessToken } from "@/lib/auth/session";
+import { getReportReasons } from "@/lib/api/calls/report";
+import { ReportReason } from "@/lib/api/models/report/report-reason";
+import { canReport } from "@/lib/report/report";
+import ReportPublication from "@/app/components/report/report-publication";
 import FavoriteButton from "@/app/components/adoption/favorite-button";
 import { Adoption } from "@/lib/api/models/adoption/adoption";
 import { AdoptionStatus } from "@/lib/api/models/adoption/adoption-status";
@@ -70,9 +74,12 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
   const [favoriteIds, loggedIn] = owner
     ? [new Set<number>(), true]
     : await Promise.all([getViewerFavoriteIds(), getAccessToken().then(Boolean)]);
+  const reportable = canReport({ owner, adopted });
   // Si ya le escribió, «Contactar» lleva directo a ese chat (también si la mascota ya fue adoptada).
-  const conversation: Conversation | null =
-    !owner && loggedIn ? await findMyConversation(pet.id).catch(() => null) : null;
+  const [conversation, reportReasons]: [Conversation | null, ReportReason[] | null] = await Promise.all([
+    !owner && loggedIn ? findMyConversation(pet.id).catch(() => null) : null,
+    reportable && loggedIn ? getReportReasons().catch(() => null) : null,
+  ]);
   const justPublished = (await searchParams).published === "1" && owner;
   const hasContactBar = !owner && (conversation !== null || !adopted);
   const facts = [
@@ -199,6 +206,14 @@ export default async function AdoptionDetailPage({ params, searchParams }: { par
               adopted={adopted}
               loggedIn={loggedIn}
               conversation={conversation}
+            />
+          )}
+          {reportable && (!loggedIn || reportReasons) && (
+            <ReportPublication
+              publicationId={pet.id}
+              petName={pet.petName}
+              reasons={reportReasons}
+              loggedIn={loggedIn}
             />
           )}
           {owner && (
